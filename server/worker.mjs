@@ -96,6 +96,10 @@ async function api(request, db, route, launchDay) {
         const tags = [data.source, data.medium, data.campaign].map(campaignLabel);
         if (tags.some(Boolean)) writes.push(db.prepare(`INSERT OR IGNORE INTO visit_attribution
             (player_id,visit_id,source,medium,campaign) VALUES (?,?,?,?,?)`).bind(player, data.visit, ...tags));
+        const country = campaignLabel(request.cf?.country)?.slice(0, 2) ?? null;
+        const region = campaignLabel(request.cf?.region)?.slice(0, 80) ?? null;
+        if (country || region) writes.push(db.prepare(`INSERT OR IGNORE INTO visit_locations
+            (player_id,visit_id,country,region) VALUES (?,?,?,?)`).bind(player, data.visit, country, region));
         await db.batch(writes);
         return json({dayZero: await db.prepare('SELECT day_zero FROM calendar').first('day_zero'), game: board(await getGame())});
     }

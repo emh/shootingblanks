@@ -20,6 +20,14 @@ CREATE TABLE IF NOT EXISTS visit_attribution (
     PRIMARY KEY (player_id, visit_id),
     FOREIGN KEY (player_id, visit_id) REFERENCES visits(player_id, id)
 );
+CREATE TABLE IF NOT EXISTS visit_locations (
+    player_id TEXT NOT NULL,
+    visit_id TEXT NOT NULL,
+    country TEXT,
+    region TEXT,
+    PRIMARY KEY (player_id, visit_id),
+    FOREIGN KEY (player_id, visit_id) REFERENCES visits(player_id, id)
+);
 CREATE TABLE IF NOT EXISTS puzzles (
     id INTEGER PRIMARY KEY,
     phrase TEXT NOT NULL UNIQUE
