@@ -1,7 +1,9 @@
-// Prefer words with the most blanks, as on the original board. The same daily
-// seed gives every player the same clues, including after a refresh.
 export function revealOrder(phrase, day) {
     let seed = Number(day.replaceAll('-', ''));
+    function random() {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        return seed / 2 ** 32;
+    }
     const words = [];
     let word = [];
     for (let i = 0; i < phrase.length; i++) {
@@ -12,14 +14,18 @@ export function revealOrder(phrase, day) {
     }
     words.push(word);
     const order = [];
+    let previous;
     while (words.some(word => word.length)) {
-        const longest = Math.max(...words.map(word => word.length));
-        const choices = words.filter(word => word.length === longest).flat();
-        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-        const index = choices[Math.floor(seed / 2 ** 32 * choices.length)];
-        const owner = words.find(word => word.includes(index));
-        owner.splice(owner.indexOf(index), 1);
-        order.push(index);
+        // Longer words get more chances, but the previous word gets only 5% of its usual weight.
+        const weights = words.map(word => Math.sqrt(word.length) * (word === previous ? 0.05 : 1));
+        let draw = random() * weights.reduce((sum, weight) => sum + weight, 0);
+        const chosen = words.find((word, i) => {
+            draw -= weights[i];
+            return draw < 0;
+        });
+        const position = Math.floor(random() * chosen.length);
+        order.push(chosen.splice(position, 1)[0]);
+        previous = chosen;
     }
     return order;
 }

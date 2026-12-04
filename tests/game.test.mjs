@@ -15,6 +15,21 @@ test('punctuation stays visible and streaks use consecutive calendar days', () =
     assert.equal(streak(days, '2026-11-03'), 0);
 });
 
+test('a long word rarely gets consecutive clues while shorter words are available', () => {
+    let longWordStarts = 0;
+    let repeats = 0;
+    for (let i = 0; i < 365; i++) {
+        const day = new Date(Date.UTC(2027, 0, i + 1)).toISOString().slice(0, 10);
+        const [first, second] = revealOrder('something is up', day);
+        if (first < 9) {
+            longWordStarts++;
+            if (second < 9) repeats++;
+        }
+    }
+    assert.ok(longWordStarts > 0 && longWordStarts < 365);
+    assert.ok(repeats > 0 && repeats < longWordStarts * 0.1);
+});
+
 test('a tutorial can miss, resume reveals, solve, replay, or watch to the end', () => {
     const day = '2026-11-27';
     const tutorial = createTutorial(day);
